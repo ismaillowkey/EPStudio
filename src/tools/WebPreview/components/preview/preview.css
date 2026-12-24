@@ -1,0 +1,18 @@
+:root { font-family: 'Segoe UI', Arial, sans-serif; color: #dbe7f1; background: #101923; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-bottom: 1px solid #2b3d4d; background: #172330; }
+strong { font-size: 20px; }
+.version { margin-left: 14px; font-size: 13px; color: #a5bbcc; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, a { font: inherit; font-size: 13px; color: #dbe7f1; background: #223647; border: 1px solid #40566a; border-radius: 7px; padding: 9px 13px; cursor: pointer; text-decoration: none; }
+button[aria-pressed="true"] { background: #0875a6; border-color: #40b7eb; }
+button:focus-visible, a:focus-visible { outline: 2px solid #77d4ff; outline-offset: 3px; }
+main { padding: 18px 16px 30px; text-align: center; }
+#dimensions { color: #c8dceb; font-size: 14px; }
+.preview-scroll { overflow: auto; padding: 12px; }
+.phone { display: inline-block; padding: 7px; border-radius: 22px; background: #050b10; border: 1px solid #4c5b68; box-shadow: 0 12px 40px #0006; line-height: 0; }
+iframe { display: block; width: 780px; height: 360px; border: 0; border-radius: 14px; background: #f8fafc; }
+body[data-orientation="portrait"] iframe { width: 360px; height: 780px; }
+.note { margin: 20px 0 0; color: #a5bbcc; font-size: 13px; line-height: 1.7; }
+@media (max-width: 600px) { header { padding: 14px; } .version { display: block; margin: 5px 0 0; } }

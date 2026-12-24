@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!-- Wrapper version. Copied upstream package.json keeps its upstream version. -->
+    <Version>0.1.10</Version>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <_VersionMajor>$([System.Version]::Parse('$(Version)').Major)</_VersionMajor>
+    <_VersionMinor>$([System.Version]::Parse('$(Version)').Minor)</_VersionMinor>
+    <_VersionPatch>$([System.Version]::Parse('$(Version)').Build)</_VersionPatch>
+    <!-- Monotonic Android versionCode / iOS build number, derived from x.y.z. -->
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply('$(_VersionMajor)', 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply('$(_VersionMinor)', 1000)), '$(_VersionPatch)'))))</ApplicationVersion>
+  </PropertyGroup>
+</Project>

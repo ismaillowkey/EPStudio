@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; frame-src 'self'">
+  <title>EPStudio — Preview S22</title>
+  <link rel="stylesheet" href="/_preview/preview.css">
+  <script src="/_preview/preview.js" defer></script>
+</head>
+<body data-orientation="landscape">
+  <header>
+    <div><strong>EPStudio</strong><span class="version">v{{VERSION}} · Web Preview</span></div>
+    <nav aria-label="Ukuran preview">
+      <button id="landscape" type="button" aria-pressed="true">S22 Landscape</button>
+      <button id="portrait" type="button" aria-pressed="false">S22 Portrait</button>
+      <a href="/app/" target="_blank" rel="noopener">Buka penuh ↗</a>
+    </nav>
+  </header>
+  <main>
+    <p id="dimensions">780 × 360 CSS px · Landscape</p>
+    <div class="preview-scroll"><div class="phone"><iframe id="studio" src="/app/" width="780" height="360" title="EPStudio pada viewport Galaxy S22 landscape"></iframe></div></div>
+    <p class="note">Preview ukuran layout S22. DPR, input sentuh, dan performa GPU mengikuti browser PC.<br>Untuk emulasi DPR 3 dan touch, buka tampilan penuh lalu gunakan Device Toolbar di DevTools.</p>
+  </main>
+</body>
+</html>

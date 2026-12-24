@@ -1,0 +1,14 @@
+<Project>
+  <!-- Copy to signing.local.props and fill in only the platforms you release. Never commit private signing files. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android' and '$(Configuration)' == 'Release'">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>PATH_TO_YOUR_KEYSTORE</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>YOUR_ALIAS</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>env:EPSTUDIO_ANDROID_KEY_PASSWORD</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>env:EPSTUDIO_ANDROID_STORE_PASSWORD</AndroidSigningStorePass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-ios' and '$(RuntimeIdentifier)' == 'ios-arm64'">
+    <CodesignKey>Apple Development: YOUR NAME (TEAMID)</CodesignKey>
+    <CodesignProvision>YOUR_PROVISIONING_PROFILE</CodesignProvision>
+  </PropertyGroup>
+</Project>

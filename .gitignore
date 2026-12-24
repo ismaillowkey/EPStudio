@@ -1,0 +1,14 @@
+/src/source/EPStudio/
+build/
+/output/
+**/bin/
+**/obj/
+**/node_modules/
+**/.vs/
+signing.local.props
+*.keystore
+*.p12
+*.mobileprovision
+
+# Launcher lokal untuk menyalin source MPS.
+/copy.bat
