@@ -36,12 +36,12 @@ export function removeManaged(target, managedRoot) {
   fs.rmSync(target, { recursive: true, force: true });
 }
 
-function validateTree(directory) {
+function validateTree(directory, includeGenerated = false) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (excluded.has(entry.name.toLowerCase())) continue;
+    if (!includeGenerated && excluded.has(entry.name.toLowerCase())) continue;
     const item = path.join(directory, entry.name);
     if (entry.isSymbolicLink()) throw new Error('Source contains a symlink/junction: ' + item);
-    if (entry.isDirectory()) validateTree(item);
+    if (entry.isDirectory()) validateTree(item, includeGenerated);
     else if (!entry.isFile()) throw new Error('Unsupported source entry: ' + item);
   }
 }
@@ -80,7 +80,7 @@ export function defaultSource(workspace = root) {
     : path.resolve(workspace, '..', 'MPSPneumaticSimulator', 'src', 'EPStudio');
 }
 
-export function syncSource(source, workspace = root) {
+export function syncSource(source, workspace = root, includeGenerated = false) {
   source = path.resolve(workspace, source || defaultSource(workspace));
   if (!fs.existsSync(source)) throw new Error('EPStudio source not found: ' + source + '\nUse --source <path> or EPSTUDIO_SOURCE.');
   const actualSource = fs.realpathSync(source);
@@ -89,11 +89,12 @@ export function syncSource(source, workspace = root) {
     throw new Error('Source and wrapper workspace must not overlap.');
   for (const required of ['frontend/package.json', 'frontend/package-lock.json', 'frontend/index.html', 'part-lib/index.ts'])
     if (!fs.existsSync(path.join(source, required))) throw new Error('Incomplete EPStudio source: ' + required);
-  validateTree(source);
+  validateTree(source, includeGenerated);
   const destination = path.join(workspace, 'src', 'source', 'EPStudio');
   assertManaged(destination, workspace);
-  const copied = mirror(source, destination, destination, true);
-  console.log('[COPY] ' + source + '\n    -> ' + destination + '\n[COPY] ' + copied + ' file(s) updated; generated dependencies/builds skipped.');
+  const copied = mirror(source, destination, destination, !includeGenerated);
+  console.log('[COPY] ' + source + '\n    -> ' + destination + '\n[COPY] ' + copied + ' file(s) updated; '
+    + (includeGenerated ? 'all files and folders synchronized.' : 'generated dependencies/builds skipped.'));
   return destination;
 }
 

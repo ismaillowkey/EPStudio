@@ -45,6 +45,25 @@ test('sync updates and removes upstream files, preserving wrapper and cached dep
   assert.deepEqual(fs.readFileSync(path.join(upstream, 'frontend', 'index.html')), originalIndex);
 });
 
+test('full synchronization copies generated folders and removes destination-only files', t => {
+  const { upstream, workspace } = fixture(t);
+  const modules = path.join(upstream, 'frontend', 'node_modules');
+  const dist = path.join(upstream, 'frontend', 'dist');
+  fs.mkdirSync(modules);
+  fs.mkdirSync(dist);
+  fs.writeFileSync(path.join(modules, 'dependency.js'), 'upstream dependency');
+  fs.writeFileSync(path.join(dist, 'bundle.js'), 'upstream build');
+  const copied = syncSource(upstream, workspace, true);
+  assert.equal(fs.readFileSync(path.join(copied, 'frontend', 'node_modules', 'dependency.js'), 'utf8'), 'upstream dependency');
+  assert.equal(fs.readFileSync(path.join(copied, 'frontend', 'dist', 'bundle.js'), 'utf8'), 'upstream build');
+  fs.writeFileSync(path.join(copied, 'frontend', 'dist', 'old.js'), 'destination only');
+  fs.writeFileSync(path.join(copied, 'frontend', 'node_modules', 'local.txt'), 'destination only');
+  syncSource(upstream, workspace, true);
+  assert.equal(fs.existsSync(path.join(copied, 'frontend', 'dist', 'old.js')), false);
+  assert.equal(fs.existsSync(path.join(copied, 'frontend', 'node_modules', 'local.txt')), false);
+  assert.equal(fs.readFileSync(path.join(upstream, 'frontend', 'dist', 'bundle.js'), 'utf8'), 'upstream build');
+});
+
 test('an incomplete source fails before deleting previously copied content', t => {
   const { upstream, workspace } = fixture(t);
   const copied = syncSource(upstream, workspace);

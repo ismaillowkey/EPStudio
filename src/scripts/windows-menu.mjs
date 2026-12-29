@@ -9,6 +9,8 @@ export function windowsMenuAction(choice) {
     case '1': return 'run';
     case '2': return 'build';
     case '3': return 'web';
+    case '4': return 'portable';
+    case '5': return 'installer';
     case '0': return 'exit';
     default: return null;
   }
@@ -21,7 +23,7 @@ export function parseWindowsArgs(args) {
     else if (args[index] === '--action') {
       if (options.action) throw new Error('--action hanya boleh dipakai sekali.');
       options.action = args[++index];
-      if (!['run', 'build', 'web'].includes(options.action)) throw new Error('--action harus run, build, atau web.');
+      if (!['run', 'build', 'web', 'portable', 'installer'].includes(options.action)) throw new Error('--action must be run, build, web, portable, or installer.');
     } else options.forwarded.push(args[index]);
   }
   return options;
@@ -36,15 +38,19 @@ export function windowsCommand(action, forwarded) {
     return { command: 'dotnet', cwd: programRoot, args: ['run', '--project',
       path.join(programRoot, 'tools', 'WebPreview', 'WebPreview.csproj'), '--no-launch-profile', '--', ...webArgs] };
   }
-  if (!['run', 'build'].includes(action)) throw new Error('Aksi Windows tidak valid.');
+  if (!['run', 'build', 'portable', 'installer'].includes(action)) throw new Error('Aksi Windows tidak valid.');
   const options = parseOptions(forwarded);
   if (options.run || options.simulator) throw new Error('Pilih aksi melalui --action run atau --action build.');
   if (options.runtime && !['win-x64', 'win-arm64'].includes(options.runtime)) throw new Error('Runtime Windows harus win-x64 atau win-arm64.');
   if (action === 'run' && options.configuration && options.configuration !== 'Debug')
     throw new Error('RUN DEBUG memakai Debug; gunakan BUILD WINDOWS untuk konfigurasi Release.');
   const configuration = action === 'run' ? 'Debug' : options.configuration || 'Release';
+  if (action === 'installer' && (configuration !== 'Release' || (options.runtime && options.runtime !== 'win-x64')))
+    throw new Error('CREATE INSTALLER uses Windows x64 Release.');
   const args = [path.join(programRoot, 'scripts', 'build.mjs'), 'windows', '--configuration', configuration];
   if (action === 'run') args.push('--run');
+  if (action === 'portable') args.push('--portable');
+  if (action === 'installer') args.push('--installer');
   if (!options.sync) args.push('--no-sync');
   if (options.source) args.push('--source', options.source);
   if (options.runtime) args.push('--runtime', options.runtime);
@@ -57,8 +63,8 @@ async function chooseAction() {
   reader.on('SIGINT', () => reader.close());
   try {
     for (;;) {
-      console.log('\n=== EPStudio WINDOWS ===\n1. RUN DEBUG\n2. BUILD WINDOWS\n3. PREVIEW WEB (S22)\n0. Keluar');
-      process.stdout.write('Pilih [1/2/3/0]: ');
+      console.log('\n=== EPStudio WINDOWS ===\n1. RUN DEBUG\n2. BUILD WINDOWS (WITHOUT RUNTIMES)\n3. PREVIEW WEB (S22)\n4. BUILD PORTABLE (SINGLE EXE)\n5. CREATE INSTALLER (NSIS)\n0. Exit');
+      process.stdout.write('Choose [1/2/3/4/5/0]: ');
       const answer = await lines.next();
       if (answer.done) return 'exit';
       const action = windowsMenuAction(answer.value);
@@ -79,8 +85,9 @@ async function execute(plan) {
 export async function main(args) {
   const options = parseWindowsArgs(args);
   if (options.help) {
-    console.log('runapp_or_build_windows.bat: 1. RUN DEBUG / 2. BUILD WINDOWS / 3. PREVIEW WEB (S22)');
-    console.log('--action run|build|web melewati menu. Native: --no-sync --source <path> --runtime win-x64|win-arm64.');
+    console.log('1. RUN DEBUG / 2. BUILD WINDOWS (WITHOUT RUNTIMES) / 3. PREVIEW WEB (S22) / 4. BUILD PORTABLE (SINGLE EXE) / 5. CREATE INSTALLER (NSIS)');
+    console.log('--action run|build|web|portable|installer bypasses the menu. Native: --no-sync --source <path> --runtime win-x64|win-arm64.');
+    console.log('Installer: NSIS, Windows x64 Release, no bundled runtimes. Portable: one EXE including runtimes.');
     console.log('Build: --configuration Debug|Release (default Release). Web: --no-build --no-open --port <nomor> --desktop.');
     return;
   }

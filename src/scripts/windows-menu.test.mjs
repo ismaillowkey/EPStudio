@@ -4,12 +4,14 @@ import path from 'node:path';
 import { root } from './lib.mjs';
 import { windowsMenuAction, parseWindowsArgs, windowsCommand } from './windows-menu.mjs';
 
-test('Windows menu offers run, build, web, and cancellation separately', () => {
+test('Windows menu keeps run, build, web, portable, and installer separate', () => {
   assert.equal(windowsMenuAction('1'), 'run');
   assert.equal(windowsMenuAction('2'), 'build');
   assert.equal(windowsMenuAction('3'), 'web');
   assert.equal(windowsMenuAction('0'), 'exit');
-  assert.equal(windowsMenuAction('4'), null);
+  assert.equal(windowsMenuAction('4'), 'portable');
+  assert.equal(windowsMenuAction('5'), 'installer');
+  assert.equal(windowsMenuAction('6'), null);
 });
 
 test('build defaults to Release and cannot accidentally launch the application', () => {
@@ -28,8 +30,19 @@ test('run uses Debug and preserves spaced source paths as a single argument', ()
 test('invalid native runtime and contradictory action flags fail before launching a process', () => {
   assert.throws(() => windowsCommand('build', ['--runtime', 'android-arm64']), /Runtime Windows/);
   assert.throws(() => windowsCommand('build', ['--run']), /--action/);
-  assert.throws(() => parseWindowsArgs(['--action', 'invalid']), /run, build, atau web/);
+  assert.throws(() => parseWindowsArgs(['--action', 'invalid']), /--action/);
   assert.throws(() => parseWindowsArgs(['--action', 'run', '--action', 'build']), /sekali/);
+});
+
+test('portable and installer actions build without launching an app or setup', () => {
+  const portable = windowsCommand('portable', ['--no-sync']);
+  assert.deepEqual(portable.args.slice(1), ['windows', '--configuration', 'Release', '--portable', '--no-sync']);
+  const installer = windowsCommand('installer', []);
+  assert.deepEqual(installer.args.slice(1), ['windows', '--configuration', 'Release', '--installer']);
+  assert.throws(() => windowsCommand('installer', ['--configuration', 'Debug']), /x64 Release/);
+  assert.throws(() => windowsCommand('installer', ['--runtime', 'win-arm64']), /x64 Release/);
+  assert.equal(parseWindowsArgs(['--action', 'portable']).action, 'portable');
+  assert.equal(parseWindowsArgs(['--action', 'installer']).action, 'installer');
 });
 
 test('preview opens the C# host with its own flags intact', () => {
